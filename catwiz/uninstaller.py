@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 from .system import DISPLAY, SIZES_MB, brew_formulae, find_brew, fmt_mb, folder_size_mb, in_venv, mac_python_formula, platform_key, program_dir_is_safe, run_quiet, get_shortcut_settings, shortcut_paths, windows_python_id
+from .navigation import BackToMenu
 from .ui import CYAN, RED, RESET, YELLOW, ask_yes_no, print_green
 from .utils import PROGRAM_DIR
 
@@ -158,8 +159,8 @@ def uninstall_menu(reinstall=False):
                 break
             attempts += 1
             if attempts >= max_attempts:
-                print_green("Too many invalid attempts. Exiting.")
-                sys.exit(1)
+                print_green("Too many invalid attempts. Returning to Settings.")
+                raise BackToMenu
             print_green("Invalid selection.")
 
     names = []
@@ -254,8 +255,8 @@ def uninstall_menu(reinstall=False):
             pass
 
     if reinstall and key == 'windows':
-        print_green("CatWiz has been removed. The GitHub installer will start after this process exits.")
-        sys.exit(0)
+        print_green("CatWiz has been removed. The GitHub installer will start after you exit from the main menu.")
+        return
     print_green("\nCatWiz has been uninstalled.")
     if key == 'windows':
         if folder_ok:
