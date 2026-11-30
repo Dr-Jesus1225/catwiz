@@ -116,7 +116,7 @@ def select_audio_quality(info, is_playlist):
 
         if choice == '0':
             print_green("Operation cancelled.")
-            sys.exit(0)
+            raise BackToMenu
 
         if choice.isdigit() and 1 <= int(choice) <= len(options):
             return options[int(choice) - 1][1]
@@ -175,7 +175,7 @@ def select_photo_quality(info, is_playlist, playlist_cover=False):
             ]
         else:
             print_green("Playlist/album cover art is not available.")
-            sys.exit(0)
+            raise BackToMenu
 
     elif is_playlist or not info or not info.get('thumbnails'):
         options = [
@@ -231,7 +231,7 @@ def select_photo_quality(info, is_playlist, playlist_cover=False):
 
         if choice == '0':
             print_green("Operation cancelled.")
-            sys.exit(0)
+            raise BackToMenu
 
         if choice == 'w':
             resolution = input(
@@ -240,7 +240,7 @@ def select_photo_quality(info, is_playlist, playlist_cover=False):
 
             if resolution == '0':
                 print_green("Operation cancelled.")
-                sys.exit(0)
+                raise BackToMenu
 
             match = re.fullmatch(
                 r"(\d+)\s*[xX×]\s*(\d+)",
