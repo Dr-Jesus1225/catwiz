@@ -118,6 +118,7 @@ def publish_layout():
     repo = Path(__file__).resolve().parent.parent
     editor_path = repo / "catwiz" / "menu_editor.py"
     defaults_path = repo / "catwiz" / "default_menu_layout.json"
+    original_head = None
 
     try:
         if not (repo / ".git").exists():
@@ -162,10 +163,16 @@ def publish_layout():
             "from .menu_editor import publish_layout\n", ""
         )
         settings_text = settings_text.replace('        print("  G. Publish layout to GitHub")\n', "")
-        settings_text = settings_text.replace('("0", "1", "2", "3", "4", "5", "6", "7", "8", "G")',
-                                              '("0", "1", "2", "3", "4", "5", "6", "7", "8")')
         settings_text = settings_text.replace(
-            '            elif choice == "G":\n                publish_layout()\n', ""
+            '("0", "1", "2", "3", "4", "5", "6", "7", "8", "G", "g")',
+            '("0", "1", "2", "3", "4", "5", "6", "7", "8")'
+        )
+        settings_text = settings_text.replace(
+            '        if choice.upper() == "G":\n            publish_layout()\n            continue\n', ""
+        )
+        settings_text = settings_text.replace(
+            'Select option [1/2/3/4/5/6/7/8/G/0]',
+            'Select option [1/2/3/4/5/6/7/8/0]'
         )
         if "install_menu_editor" in main_text or "publish_layout" in settings_text:
             raise RuntimeError("Could not safely remove the temporary editor hooks; no second commit was made.")
@@ -189,5 +196,7 @@ def publish_layout():
     except SystemExit:
         raise
     except Exception as error:
+        if original_head:
+            _restore(repo, original_head)
         print(f"Could not publish the menu layout: {error}")
         print("Your current local menu customisations have been kept.")
