@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 from .system import DISPLAY, brew_formulae, find_brew, in_venv, last_line, mac_python_formula, platform_key, run_capture, windows_python_id
+from .navigation import BackToMenu
 from .ui import CYAN, GREEN, RED, RESET, YELLOW, ask_yes_no, print_green
 from .utils import PROGRAM_DIR, short_reason
 from .logging_service import component_logger, log_activity
@@ -274,8 +275,8 @@ def update_menu():
         if attempts < max_attempts:
             print_green("Invalid option selected.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
-            sys.exit(1)
+            print_green("Too many invalid attempts. Returning to the previous menu.")
+            raise BackToMenu
     if choice == '0':
         return
     if choice == '1':
