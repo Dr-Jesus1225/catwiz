@@ -264,4 +264,4 @@ def uninstall_menu(reinstall=False):
             print("If it is still there after a minute, run: cd ~")
         if deferred_python:
             print("Python is removed in the background after this window closes (a permission prompt may appear).")
-    sys.exit(0)
+    return
