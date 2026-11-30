@@ -1,7 +1,6 @@
 """Temporary interactive menu renaming and one-time GitHub publisher."""
 
 import json
-import os
 import re
 import subprocess
 import builtins
@@ -10,7 +9,6 @@ from pathlib import Path
 from . import menu_labels
 
 
-_REPO = "Dr-Jesus1225/catwiz"
 _INSTALLED = False
 _EDITING = False
 
@@ -20,7 +18,7 @@ def _is_menu_prompt(prompt):
     return any(word in text for word in (
         "select option", "select browser", "select (", "choose browser",
         "select item", "select quality", "select photo", "select video",
-        "select audio", "select ["
+        "select audio", "select [", "choose an option", "item numbers"
     ))
 
 
@@ -120,7 +118,6 @@ def _restore(repo, original_head):
 def publish_layout():
     """Commit the new defaults, then remove this temporary editor in a second commit."""
     repo = Path(__file__).resolve().parent.parent
-    editor_path = repo / "catwiz" / "menu_editor.py"
     defaults_path = repo / "catwiz" / "default_menu_layout.json"
     original_head = None
 
