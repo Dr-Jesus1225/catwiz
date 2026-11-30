@@ -62,15 +62,18 @@ def translate_text(value):
         ending = "\n" if line.endswith("\n") else ""
         body = line[:-1] if ending else line
         clean = _ANSI.sub("", body)
-        replacement = clean
-        seen = {clean}
+        leading = clean[:len(clean) - len(clean.lstrip())]
+        trailing = clean[len(clean.rstrip()):]
+        key = clean.strip()
+        replacement = key
+        seen = {key}
         for _ in range(8):
             candidate = layout.get(replacement)
             if candidate is None or candidate in seen:
                 break
             seen.add(candidate)
             replacement = candidate
-        translated.append(replacement + ending)
+        translated.append(leading + replacement + trailing + ending)
     return "".join(translated)
 
 
