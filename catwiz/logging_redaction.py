@@ -8,12 +8,12 @@ _SECRET_KEY = re.compile(
     r"(cookie|authorization|proxy-authorization|password|passwd|token|"
     r"api[_-]?key|secret|session|credential|auth)", re.IGNORECASE
 )
+# Credential assignments must be matched on one line only. \s includes
+# newlines, so using it around the separator/value can consume later headers.
 _ASSIGNMENT = re.compile(
-    r"""(?i)(\b[A-Za-z0-9_.-]*(?:cookies?|set-cookie|authorization|proxy-authorization|password|passwd|token|api[_-]?key|secret|session(?:id)?|credential|auth)[A-Za-z0-9_.-]*\b\s*[:=]\s*)([^\s,;]+(?:\s+[^,;]+)?)"""
+    r"""(?i)(\b[A-Za-z0-9_.-]*(?:cookies?|set-cookie|authorization|proxy-authorization|password|passwd|token|api[_-]?key|secret|session(?:id)?|credential|auth)[A-Za-z0-9_.-]*\b[ \t]*[:=][ \t]*)([^\s,;]+(?:[ \t]+[^,;\r\n]+)?)"""
 )
-_BEARER = re.compile(r"(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+")
-# Only consume horizontal whitespace after a header name. Using \s here
-# also consumes newlines, which can swallow the next header in a log block.
+_BEARER = re.compile(r"(?i)\b(Bearer|Basic)[ \t]+[A-Za-z0-9._~+/=-]+")
 _SENSITIVE_LINE = re.compile(
     r"(?im)(\b(?:cookies?|set-cookie|authorization|proxy-authorization)\b[ \t]*[:=][ \t]*)[^\r\n]+"
 )
