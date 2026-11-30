@@ -58,7 +58,7 @@ def select_video_quality(info, is_playlist, with_audio=True):
             ).strip()
             if resolution == '0':
                 print_green("Operation cancelled.")
-                sys.exit(0)
+                raise BackToMenu
             match = re.fullmatch(r"(\d+)\s*[xX×]\s*(\d+)", resolution)
             if match:
                 width = int(match.group(1))
@@ -270,8 +270,8 @@ def select_photo_quality(info, is_playlist, playlist_cover=False):
         if attempts < 3:
             print_green("Invalid selection.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
-            sys.exit(1)
+            print_green("Too many invalid attempts. Returning to the previous menu.")
+            raise BackToMenu
 def print_main_menu():
     print(f"{CYAN}======================================{RESET}")
     print(" -1. Settings")
