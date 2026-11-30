@@ -3,6 +3,7 @@
 import os
 
 from .navigation import BackToMenu
+from .navigation import BackToMenu
 from .downloader import process_single_item, process_thumbnail_only
 from .links import choose_playlist_items, get_validated_url
 from .menus import print_main_menu, select_audio_quality, select_photo_quality, select_video_quality
@@ -60,6 +61,13 @@ def main():
 
         break
 
+    try:
+        _process_download(mode)
+    except BackToMenu:
+        print_green("Returning to the main menu.")
+
+
+def _process_download(mode):
     url, info, playlist_items = get_validated_url(mode)
     is_playlist = playlist_items is not None
     playlist_thumbnail_choice = None
