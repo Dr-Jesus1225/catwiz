@@ -2,8 +2,8 @@
 """The quality menus and the main menu."""
 
 import re
-import sys
 
+from .navigation import BackToMenu
 from .quality import make_video_format
 from .ui import CYAN, RESET, YELLOW, print_green
 
@@ -50,7 +50,7 @@ def select_video_quality(info, is_playlist, with_audio=True):
 
         if choice == '0':
             print_green("Operation cancelled.")
-            sys.exit(0)
+            raise BackToMenu
 
         if choice == 'w':
             resolution = input(
@@ -87,8 +87,8 @@ def select_video_quality(info, is_playlist, with_audio=True):
         if attempts < 3:
             print_green("Invalid selection.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
-            sys.exit(1)
+            print_green("Too many invalid attempts. Returning to the previous menu.")
+            raise BackToMenu
 
 def select_audio_quality(info, is_playlist):
     options = [
@@ -126,7 +126,8 @@ def select_audio_quality(info, is_playlist):
         if attempts < 3:
             print_green("Invalid selection.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
+            print_green("Too many invalid attempts. Returning to the previous menu.")
+            raise BackToMenu
 
 
 def select_photo_quality(info, is_playlist, playlist_cover=False):
