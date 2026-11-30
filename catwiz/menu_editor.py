@@ -53,9 +53,13 @@ def _rename_screen():
                 continue
 
             old_text = history[int(raw) - 1]
-            replacement = input(f"New text for '{old_text}' (Enter to skip): ")
+            prefix_match = re.match(r"^((-?\d+|[A-Za-z])[.)]\s+)(.+)$", old_text)
+            prefix = prefix_match.group(1) if prefix_match else ""
+            editable_text = prefix_match.group(3) if prefix_match else old_text
+            replacement = input(f"New text for '{editable_text}' (Enter to skip): ")
             if replacement == "":
                 continue
+            replacement = prefix + replacement
 
             # If this is already a translated label, update its original key too.
             matching_keys = [key for key, value in layout.items() if value == old_text]
