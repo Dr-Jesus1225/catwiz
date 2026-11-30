@@ -1,8 +1,8 @@
 """The terminal flow: main menu, link, quality, download."""
 
 import os
-import sys
 
+from .navigation import BackToMenu
 from .downloader import process_single_item, process_thumbnail_only
 from .links import choose_playlist_items, get_validated_url
 from .menus import print_main_menu, select_audio_quality, select_photo_quality, select_video_quality
@@ -40,14 +40,21 @@ def main():
             if attempts < max_attempts:
                 print_green("Invalid option selected.")
             else:
-                print_green("Too many invalid attempts. Exiting.")
-                sys.exit(1)
+                print_green("Too many invalid attempts. Returning to the main menu.")
+                mode = None
+                break
 
         if mode == '0':
-            sys.exit(0)
+            return
+
+        if mode is None:
+            continue
 
         if mode == '-1':
-            settings_menu()
+            try:
+                settings_menu()
+            except BackToMenu:
+                pass
             print()
             continue
 
@@ -69,8 +76,8 @@ def main():
                 break
             print_green("Invalid option selected.")
         if playlist_thumbnail_choice == '0':
-            print_green("Operation cancelled.")
-            sys.exit(0)
+            print_green("Returning to the main menu.")
+            raise BackToMenu
 
     if is_playlist:
         playlist_items = choose_playlist_items(playlist_items, info)
