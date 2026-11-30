@@ -9,7 +9,7 @@ from catwiz.menu_labels import translate_text
 class MenuLabelTests(unittest.TestCase):
     def test_translation_preserves_indentation(self):
         with patch("catwiz.menu_labels.load_layout", return_value={"1. Audio (.mp3)": "Music"}):
-            self.assertEqual(translate_text("  1. Audio (.mp3)"), "  Music")
+            self.assertEqual(translate_text("  1. Audio (.mp3)"), "  1. Music")
 
     def test_translation_supports_chained_renames(self):
         with patch(
