@@ -1,8 +1,8 @@
 """YouTube link validation and video/playlist information."""
 
 import re
-import sys
 
+from .navigation import BackToMenu
 from .ui import CYAN, RED, RESET, YELLOW, ask_proceed, print_green
 from .cookies import apply_browser_cookies
 from .utils import format_duration
@@ -132,7 +132,7 @@ def get_validated_url(mode):
         url = input(f"\n{YELLOW}Enter YouTube URL (or enter 0 to cancel):{RESET} ").strip()
         if url == '0':
             print_green("Operation cancelled.")
-            sys.exit(0)
+            raise BackToMenu
         print("\nChecking link...")
         if not is_valid_yt_url(url):
             print(f"{RED}Not a valid YouTube link{RESET}")
@@ -169,8 +169,8 @@ def get_validated_url(mode):
             continue
         attempts += 1
         if attempts >= max_attempts:
-            print_green("Too many invalid attempts. Exiting.")
-            sys.exit(1)
+            print_green("Too many invalid attempts. Returning to the previous menu.")
+            raise BackToMenu
         print(f"Attempt {attempts}/{max_attempts}")
 
 def fetch_info(url):
