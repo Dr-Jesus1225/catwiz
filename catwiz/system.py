@@ -104,7 +104,8 @@ def check_ffmpeg():
         print("  Termux:  pkg install ffmpeg")
         print("  Debian:  sudo apt install ffmpeg")
         print("  macOS:   brew install ffmpeg")
-        sys.exit(1)
+        return False
+    return True
 
 IS_WINDOWS = os.name == 'nt'
 
