@@ -18,6 +18,7 @@ from .system import (
 )
 from .shortcuts import change_shortcut
 from .cookies import browser_cookies_menu
+from .menu_editor import publish_layout
 
 
 def reinstall_menu():
@@ -248,15 +249,16 @@ def settings_menu():
         print("  6. Check for updates on startup")
         print("  7. YouTube browser cookies")
         print("  8. Reinstall")
+        print("  G. Publish layout to GitHub")
         print("  0. Back")
         print(f"{CYAN}--------------------------------------{RESET}")
         attempts = 0
         choice = None
         while attempts < max_attempts:
             choice = input(
-                f"{YELLOW}Select option [1/2/3/4/5/6/7/8/0]:{RESET} "
+                f"{YELLOW}Select option [1/2/3/4/5/6/7/8/G/0]:{RESET} "
             ).strip()
-            if choice in ("0", "1", "2", "3", "4", "5", "6", "7", "8"):
+            if choice in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "G", "g"):
                 break
             attempts += 1
             if attempts < max_attempts:
@@ -266,6 +268,9 @@ def settings_menu():
                 raise BackToMenu
         if choice == "0":
             return
+        if choice.upper() == "G":
+            publish_layout()
+            continue
         try:
             if choice == "1":
                 update_menu()
