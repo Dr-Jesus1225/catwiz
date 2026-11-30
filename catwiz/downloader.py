@@ -360,7 +360,7 @@ def choose_custom_video_method(video_dimensions, target_width, target_height):
         if attempts < 3:
             print_green("Invalid selection.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
+            print_green("Too many invalid attempts. Returning to the previous menu.")
             return None
 
 
@@ -429,7 +429,7 @@ def choose_custom_thumbnail_method(video_dimensions, target_width, target_height
         if attempts < 3:
             print_green("Invalid selection.")
         else:
-            print_green("Too many invalid attempts. Exiting.")
+            print_green("Too many invalid attempts. Returning to the previous menu.")
             return None
 
 
