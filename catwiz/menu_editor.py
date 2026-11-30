@@ -157,19 +157,36 @@ def publish_layout():
         main_text = main_path.read_text(encoding="utf-8")
         settings_text = settings_path.read_text(encoding="utf-8")
 
-        main_text = main_text.replace(
-            "from catwiz.menu_editor import install_menu_editor\n", ""
-        ).replace("        install_menu_editor()\n", "")
-        settings_text = settings_text.replace(
-            "from .menu_editor import publish_layout\n", ""
+        main_text = re.sub(
+            r"^from catwiz\.menu_editor import install_menu_editor\s*\n",
+            "",
+            main_text,
+            flags=re.MULTILINE,
+        )
+        main_text = re.sub(
+            r"^\s*install_menu_editor\(\)\s*\n",
+            "",
+            main_text,
+            flags=re.MULTILINE,
+        )
+        settings_text = re.sub(
+            r"^from \.menu_editor import publish_layout\s*\n",
+            "",
+            settings_text,
+            flags=re.MULTILINE,
         )
         settings_text = settings_text.replace('        print("  G. Publish layout to GitHub")\n', "")
         settings_text = settings_text.replace(
             '("0", "1", "2", "3", "4", "5", "6", "7", "8", "G", "g")',
             '("0", "1", "2", "3", "4", "5", "6", "7", "8")'
         )
-        settings_text = settings_text.replace(
-            '        if choice.upper() == "G":\n            publish_layout()\n            continue\n', ""
+        settings_text = re.sub(
+            r'^\s*if choice\.upper\(\) == "G":\s*\n'
+            r'\s*publish_layout\(\)\s*\n'
+            r'\s*continue\s*\n',
+            "",
+            settings_text,
+            flags=re.MULTILINE,
         )
         settings_text = settings_text.replace(
             'Select option [1/2/3/4/5/6/7/8/G/0]',
