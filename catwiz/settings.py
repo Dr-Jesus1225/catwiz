@@ -2,10 +2,10 @@
 """The Settings menu."""
 
 import subprocess
-import sys
 import os
 import shutil
 
+from .navigation import BackToMenu
 from .ui import CYAN, RESET, YELLOW, ask_yes_no, print_green
 from .uninstaller import uninstall_menu
 from .updater import update_menu
@@ -262,23 +262,26 @@ def settings_menu():
             if attempts < max_attempts:
                 print_green("Invalid option selected.")
             else:
-                print_green("Too many invalid attempts. Exiting.")
-                sys.exit(1)
+                print_green("Too many invalid attempts. Returning to the main menu.")
+                raise BackToMenu
         if choice == "0":
             return
-        elif choice == "1":
-            update_menu()
-        elif choice == "2":
-            uninstall_menu()
-        elif choice == "3":
-            clear_cache()
-        elif choice == "4":
-            change_download_location()
-        elif choice == "5":
-            change_shortcut()
-        elif choice == "6":
-            toggle_startup_update_check()
-        elif choice == "7":
-            browser_cookies_menu()
-        elif choice == "8":
-            reinstall_menu()
+        try:
+            if choice == "1":
+                update_menu()
+            elif choice == "2":
+                uninstall_menu()
+            elif choice == "3":
+                clear_cache()
+            elif choice == "4":
+                change_download_location()
+            elif choice == "5":
+                change_shortcut()
+            elif choice == "6":
+                toggle_startup_update_check()
+            elif choice == "7":
+                browser_cookies_menu()
+            elif choice == "8":
+                reinstall_menu()
+        except BackToMenu:
+            print_green("Returned to Settings.")
