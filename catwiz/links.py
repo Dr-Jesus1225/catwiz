@@ -8,9 +8,20 @@ from .cookies import apply_browser_cookies
 from .utils import format_duration
 from .session_log import run_yt_dlp, write_diagnostic
 
+def is_channel_url(url):
+    """Return whether a URL identifies a YouTube channel rather than a video."""
+    return re.match(
+        r'^https?://(?:www\\.|m\\.)?youtube\\.com/(?:@[^/?#]+|channel/[^/?#]+|c/[^/?#]+|user/[^/?#]+)(?:[/?#].*)?$',
+        url,
+        re.IGNORECASE,
+    ) is not None
+
+
 def is_valid_yt_url(url):
-    pattern = r'^(https?://)?((www|m|music)\.)?(youtube\.com/(watch\?|playlist\?|shorts/|live/|embed/)|youtu\.be/)[^\s]+$'
-    return re.match(pattern, url) is not None
+    pattern = r'^(https?://)?((www|m|music)\\.)?(youtube\\.com/(watch\\?|playlist\\?|shorts/|live/|embed/)|youtu\\.be/)[^\\s]+$'
+    return re.match(pattern, url) is not None or (
+        url.startswith(('http://', 'https://')) and is_channel_url(url)
+    )
 
 def fetch_playlist_info(url):
     opts = {
@@ -134,25 +145,29 @@ def get_validated_url(mode):
             print_green("Operation cancelled.")
             raise BackToMenu
         print("\nChecking link...")
-        if not is_valid_yt_url(url):
+        if not url.startswith('http'):
+            url = 'https://' + url
+        channel_link = is_channel_url(url)
+        if not is_valid_yt_url(url) or (channel_link and mode != '3'):
             print(f"{RED}Not a valid YouTube link{RESET}")
             print("  Expected: youtube.com, music.youtube.com, youtu.be, shorts, or playlist")
             data = None
         else:
-            if not url.startswith('http'):
-                url = 'https://' + url
-            print_green("Valid YouTube link")
+            print_green("Valid YouTube channel link" if channel_link else "Valid YouTube link")
             data = fetch_playlist_info(url)
         result = None
         if data and data[2]:
             name, creator, items, info = data
-            is_playlist = info.get('_type') == 'playlist' or 'entries' in info
+            is_playlist = (info.get('_type') == 'playlist' or 'entries' in info) and not channel_link
             if is_playlist:
                 print_green("Playlist found")
                 print(f"  Name:    {name}")
                 if creator:
                     print(f"  Creator: {creator}")
                 print(f"  Items:   {len(items)}")
+            elif channel_link:
+                print_green("YouTube channel found")
+                print(f"  Channel: {info.get('channel') or info.get('uploader') or info.get('title', 'Unknown')}")
             else:
                 print_green("Video found")
                 print(f"  Title:    {info.get('title', 'Unknown')}")
