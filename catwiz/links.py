@@ -156,7 +156,7 @@ def get_validated_url(mode):
             print_green("Valid YouTube channel link" if channel_link else "Valid YouTube link")
             data = fetch_playlist_info(url)
         result = None
-        if data and data[2]:
+        if data and (data[2] or (channel_link and data[3])):
             name, creator, items, info = data
             is_playlist = (info.get('_type') == 'playlist' or 'entries' in info) and not channel_link
             if is_playlist:
