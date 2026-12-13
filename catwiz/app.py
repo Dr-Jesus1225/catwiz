@@ -69,7 +69,7 @@ def _process_download(mode):
     url, info, playlist_items = get_validated_url(mode)
     is_channel = mode == '3' and is_channel_url(url)
     if is_channel:
-        print(f"\\n{CYAN}--------------------------------------{RESET}")
+        print(f"\n{CYAN}--------------------------------------{RESET}")
         print("  1. Download channel banner image")
         print("  2. Download channel profile picture")
         print("  0. Cancel")
