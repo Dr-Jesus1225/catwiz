@@ -73,7 +73,34 @@ def translate_text(value):
                 break
             seen.add(candidate)
             replacement = candidate
-        translated.append(leading + replacement + trailing + ending)
+
+        # Replace only the visible label, leaving surrounding ANSI color codes
+        # and whitespace intact. This keeps cyan/yellow/etc. styling working.
+        if replacement != key and key:
+            visible_positions = []
+            raw_index = 0
+            while raw_index < len(body):
+                ansi_match = _ANSI.match(body, raw_index)
+                if ansi_match:
+                    raw_index = ansi_match.end()
+                else:
+                    visible_positions.append(raw_index)
+                    raw_index += 1
+            visible = [body[pos] for pos in visible_positions]
+            first = next(
+                (i for i, char in enumerate(visible) if not char.isspace()),
+                None,
+            )
+            last = next(
+                (i for i in range(len(visible) - 1, -1, -1)
+                 if not visible[i].isspace()),
+                None,
+            )
+            if first is not None and last is not None:
+                start = visible_positions[first]
+                end = visible_positions[last] + 1
+                body = body[:start] + replacement + body[end:]
+        translated.append(body + ending)
     return "".join(translated)
 
 
