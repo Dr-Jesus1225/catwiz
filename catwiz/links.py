@@ -3,7 +3,7 @@
 import re
 
 from .navigation import BackToMenu
-from .ui import CYAN, RED, RESET, YELLOW, ask_proceed, print_green
+from .ui import CYAN, RED, RESET, YELLOW, ask_proceed, ask_yn, print_green
 from .cookies import apply_browser_cookies
 from .utils import format_duration
 from .session_log import run_yt_dlp, write_diagnostic
@@ -166,8 +166,20 @@ def get_validated_url(mode):
                     print(f"  Creator: {creator}")
                 print(f"  Items:   {len(items)}")
             elif channel_link:
+                channel_name = (
+                    info.get('channel') or info.get('uploader')
+                    or info.get('title') or 'Unknown'
+                )
                 print_green("YouTube channel found")
-                print(f"  Channel: {info.get('channel') or info.get('uploader') or info.get('title', 'Unknown')}")
+                print(f"  Channel:      {channel_name}")
+                if info.get('uploader_id'):
+                    print(f"  Handle:       {info['uploader_id']}")
+                if info.get('channel_id'):
+                    print(f"  Channel ID:   {info['channel_id']}")
+                if info.get('channel_follower_count') is not None:
+                    print(f"  Subscribers:  {info['channel_follower_count']:,}")
+                if info.get('channel_is_verified'):
+                    print_green("  Verified channel")
             else:
                 print_green("Video found")
                 print(f"  Title:    {info.get('title', 'Unknown')}")
@@ -179,6 +191,15 @@ def get_validated_url(mode):
         else:
             print(f"{RED}Video or playlist not available (private, deleted, or region-locked){RESET}")
         if result:
+            if channel_link:
+                channel_name = (
+                    info.get('channel') or info.get('uploader')
+                    or info.get('title') or 'Unknown'
+                )
+                if ask_yn(f"Is this the correct channel ({channel_name})?"):
+                    return result
+                print_green("Channel not confirmed. Enter another link.")
+                continue
             if ask_proceed():
                 return result
             continue
