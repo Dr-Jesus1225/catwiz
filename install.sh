@@ -34,10 +34,9 @@ has_git() {
 }
 has_python() {
   case "$OS" in
-    termux) command -v python &>/dev/null;;
-    linux) command -v python3 &>/dev/null && python3 -c "import venv, ensurepip" &>/dev/null;;
-    mac) [ -x /opt/homebrew/bin/python3 ] || [ -x /usr/local/bin/python3 ] ||
-         { xcode-select -p &>/dev/null && python3 -c "import venv, ensurepip" &>/dev/null; };;
+    termux) command -v python &>/dev/null && python -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null;;
+    linux) command -v python3 &>/dev/null && python3 -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null;;
+    mac) { command -v python3 &>/dev/null && python3 -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null; };;
   esac
 }
 has_ffmpeg() { command -v ffmpeg &>/dev/null; }
