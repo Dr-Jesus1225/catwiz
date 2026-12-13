@@ -5,7 +5,7 @@ function Install-CatWiz {
     function Test-Cmd($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
     function Test-Py {
         if (-not (Test-Cmd 'py')) { return $false }
-        py -3 --version *> $null
+        py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 11))" *> $null
         return ($LASTEXITCODE -eq 0)
     }
     function Test-YtDlp {
