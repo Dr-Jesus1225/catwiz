@@ -39,6 +39,17 @@ class YtDlpSessionLogger:
 def run_yt_dlp(options, action, *args, **kwargs):
     """Construct YoutubeDL and execute the requested action."""
     import yt_dlp
+    import os
+    import shlex
+    from pathlib import Path
+
+    # bgutil-ytdlp-pot-provider uses jsdom, which emits this harmless canvas
+    # warning to stderr. Filter only that exact message in its Node subprocesses.
+    filter_path = Path(__file__).with_name("node_stderr_filter.js").resolve()
+    preload = f"--require={shlex.quote(str(filter_path))}"
+    current_node_options = os.environ.get("NODE_OPTIONS", "")
+    if preload not in current_node_options:
+        os.environ["NODE_OPTIONS"] = f"{current_node_options} {preload}".strip()
 
     options = dict(options)
     options.setdefault("logger", YtDlpSessionLogger())
