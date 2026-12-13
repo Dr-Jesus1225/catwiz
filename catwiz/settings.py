@@ -4,6 +4,7 @@
 import subprocess
 import os
 import shutil
+import sys
 
 from .navigation import BackToMenu
 from .ui import CYAN, RESET, YELLOW, ask_yes_no, print_green
@@ -103,48 +104,53 @@ def get_file_category(filename):
 
 
 def move_downloaded_files(new_location):
-    """Move recognised existing CatWiz downloads into the new folder structure."""
+    """Move only files inside CatWiz-owned folders to the new CatWiz folder.
 
+    The user's general Downloads directory and unrelated folders are never
+    scanned: file extensions alone cannot establish that a file belongs to
+    CatWiz.
+    """
     default_dir = get_default_download_dir()
     old_catwiz_dir = os.path.join(default_dir, 'CatWiz')
+    new_location = os.path.abspath(os.path.expanduser(new_location))
+    new_catwiz_dir = (
+        new_location
+        if os.path.basename(os.path.normpath(new_location)).lower() == 'catwiz'
+        else os.path.join(new_location, 'CatWiz')
+    )
 
     sources = []
+    if os.path.isdir(old_catwiz_dir):
+        # Older CatWiz versions may have placed media directly in CatWiz/.
+        try:
+            for filename in os.listdir(old_catwiz_dir):
+                source = os.path.join(old_catwiz_dir, filename)
+                if os.path.isfile(source):
+                    category = get_file_category(filename)
+                    if category:
+                        sources.append((source, category))
+        except OSError:
+            pass
 
-    try:
-        for filename in os.listdir(default_dir):
-            source = os.path.join(default_dir, filename)
-            if not os.path.isfile(source):
+        # Also migrate the established category folders only.
+        for category in ('Audios', 'Videos', 'Thumbnails'):
+            directory = os.path.join(old_catwiz_dir, category)
+            if not os.path.isdir(directory):
                 continue
-            category = get_file_category(filename)
-            if category:
-                sources.append((source, category))
-    except OSError:
-        pass
-
-    for folder, category in (
-        ('Music', 'Audios'),
-        ('Thumbnails', 'Thumbnails')
-    ):
-        directory = os.path.join(default_dir, folder)
-        if os.path.isdir(directory):
-            for filename in os.listdir(directory):
-                source = os.path.join(directory, filename)
-                if os.path.isfile(source) and get_file_category(filename):
-                    sources.append((source, category))
-
-    for category in ('Audios', 'Videos', 'Thumbnails'):
-        directory = os.path.join(old_catwiz_dir, category)
-        if os.path.isdir(directory):
-            for filename in os.listdir(directory):
-                source = os.path.join(directory, filename)
-                if os.path.isfile(source) and get_file_category(filename):
-                    sources.append((source, category))
+            try:
+                for filename in os.listdir(directory):
+                    source = os.path.join(directory, filename)
+                    actual_category = get_file_category(filename)
+                    if os.path.isfile(source) and actual_category:
+                        sources.append((source, actual_category))
+            except OSError:
+                continue
 
     moved = 0
     failed = 0
     for source, category in sources:
         try:
-            destination_dir = os.path.join(new_location, category)
+            destination_dir = os.path.join(new_catwiz_dir, category)
             os.makedirs(destination_dir, exist_ok=True)
             destination = os.path.join(destination_dir, os.path.basename(source))
             if os.path.exists(destination):
@@ -193,22 +199,13 @@ def change_download_location():
         return
     print_green(f"Download location changed to: {new_location}")
     default_dir = get_default_download_dir()
+    old_catwiz_dir = os.path.join(default_dir, 'CatWiz')
     has_downloads = False
     try:
-        for filename in os.listdir(default_dir):
-            if get_file_category(filename):
-                has_downloads = True
-                break
-        if not has_downloads:
-            for folder in ('Music', 'Thumbnails', 'CatWiz'):
-                directory = os.path.join(default_dir, folder)
-                if not os.path.isdir(directory):
-                    continue
-                for root, _, files in os.walk(directory):
-                    if any(get_file_category(f) for f in files):
-                        has_downloads = True
-                        break
-                if has_downloads:
+        if os.path.isdir(old_catwiz_dir):
+            for root, _, files in os.walk(old_catwiz_dir):
+                if any(get_file_category(filename) for filename in files):
+                    has_downloads = True
                     break
     except OSError:
         pass
