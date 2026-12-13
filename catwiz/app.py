@@ -3,8 +3,8 @@
 import os
 
 from .navigation import BackToMenu
-from .downloader import process_single_item, process_thumbnail_only
-from .links import choose_playlist_items, get_validated_url
+from .downloader import process_single_item, process_thumbnail_only, process_channel_cover
+from .links import choose_playlist_items, get_validated_url, is_channel_url
 from .menus import print_main_menu, select_audio_quality, select_photo_quality, select_video_quality
 from .quality import announce_quality, resolve_quality
 from .settings import settings_menu
@@ -67,6 +67,10 @@ def main():
 
 def _process_download(mode):
     url, info, playlist_items = get_validated_url(mode)
+    is_channel = mode == '3' and is_channel_url(url)
+    if is_channel:
+        process_channel_cover(url, info, get_category_dir('thumbnail'))
+        return
     is_playlist = playlist_items is not None
     playlist_thumbnail_choice = None
 
