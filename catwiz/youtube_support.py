@@ -32,10 +32,17 @@ def ensure_youtube_support():
             and os.path.isdir(os.path.join(PROVIDER_HOME, ".git"))
         )
         if ready:
+            expected_versions = {
+                "yt-dlp": "2026.12.12",
+                "yt-dlp-ejs": "0.9.0",
+                "bgutil-ytdlp-pot-provider": "2.0.2",
+            }
             try:
-                importlib.metadata.version("yt-dlp-ejs")
-                importlib.metadata.version("bgutil-ytdlp-pot-provider")
-                return True
+                if all(
+                    importlib.metadata.version(package) == version
+                    for package, version in expected_versions.items()
+                ):
+                    return True
             except importlib.metadata.PackageNotFoundError:
                 pass
 
