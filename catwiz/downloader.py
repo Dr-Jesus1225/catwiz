@@ -641,6 +641,96 @@ def progress_hook(d):
         )
 
 
+def process_channel_cover(channel_url, info, save_path):
+    """Download the highest-resolution available image for a YouTube channel."""
+    import urllib.request
+    from urllib.parse import urlparse
+
+    info = info or {}
+    candidates = list(info.get('thumbnails') or [])
+    if info.get('thumbnail'):
+        candidates.append({
+            'url': info['thumbnail'],
+            'width': info.get('width'),
+            'height': info.get('height'),
+        })
+    candidates = [
+        item for item in candidates
+        if isinstance(item, dict) and isinstance(item.get('url'), str)
+        and item['url'].startswith(('https://', 'http://'))
+    ]
+    if not candidates:
+        return item_failed(1, 1, 'channel cover image is not available', channel_url)
+
+    candidates.sort(
+        key=lambda item: (item.get('width') or 0) * (item.get('height') or 0),
+        reverse=True,
+    )
+    channel_name = (
+        info.get('channel') or info.get('uploader')
+        or info.get('title') or 'channel'
+    )
+    safe_name = clean_filename(channel_name)
+    if not ensure_dir(save_path):
+        return item_failed(1, 1, 'save folder is not writable', channel_url)
+
+    temp_path = None
+    last_error = None
+    for item in candidates:
+        extension = os.path.splitext(urlparse(item['url']).path)[1].lower()
+        if extension not in ('.jpg', '.jpeg', '.png', '.webp', '.avif'):
+            extension = '.jpg'
+        temp_path = os.path.join(save_path, f'.{safe_name}_channel_cover{extension}')
+        try:
+            request = urllib.request.Request(
+                item['url'], headers={'User-Agent': 'Mozilla/5.0'}
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:
+                content_type = response.headers.get('Content-Type', '').lower()
+                if not content_type.startswith('image/'):
+                    raise ValueError('YouTube did not return an image')
+                with open(temp_path, 'wb') as output:
+                    shutil.copyfileobj(response, output)
+            if os.path.getsize(temp_path) > 0:
+                break
+            raise OSError('Downloaded image was empty')
+        except Exception as error:
+            last_error = error
+            safe_remove(temp_path)
+            temp_path = None
+    if not temp_path or not os.path.isfile(temp_path):
+        return item_failed(
+            1, 1, f'could not download channel cover image ({short_reason(last_error)})',
+            channel_url
+        )
+
+    output_path = os.path.join(save_path, f'{safe_name}.png')
+    ok, why = run_ffmpeg([
+        'ffmpeg', '-y', '-i', temp_path, '-frames:v', '1', output_path
+    ])
+    if ok and os.path.isfile(output_path) and os.path.getsize(output_path) > 0:
+        safe_remove(temp_path)
+        print_green(f'Channel cover image saved: {output_path}')
+        return True
+
+    safe_remove(output_path)
+    extension = os.path.splitext(temp_path)[1] or '.jpg'
+    fallback_path = os.path.join(save_path, f'{safe_name}{extension}')
+    try:
+        if os.path.exists(fallback_path):
+            os.remove(fallback_path)
+        shutil.move(temp_path, fallback_path)
+    except OSError as error:
+        safe_remove(temp_path)
+        return item_failed(
+            1, 1, f'could not save channel cover image ({short_reason(error)})',
+            channel_url
+        )
+    print(f'{YELLOW}PNG conversion failed ({why}); saved the original image instead.{RESET}')
+    print_green(f'Saved to {fallback_path}')
+    return True
+
+
 def process_thumbnail_only(
     item_url, is_playlist, index, total, save_path,
     photo_quality, pre_info=None
