@@ -9,6 +9,7 @@ import sys
 from .logging_service import component_logger, log_activity
 
 PROVIDER_REPO = "https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git"
+PROVIDER_REF = "2.0.2"
 PROVIDER_HOME = os.path.join(os.path.expanduser("~"), "bgutil-ytdlp-pot-provider")
 
 
@@ -80,16 +81,31 @@ def ensure_youtube_support():
         # BgUtils' script provider is the simplest no-daemon setup. Its
         # documented default location is ~/bgutil-ytdlp-pot-provider/server.
         if os.path.isdir(os.path.join(PROVIDER_HOME, ".git")):
-            update = _run(["git", "-C", PROVIDER_HOME, "pull", "--ff-only"])
+            update = _run([
+                "git", "-C", PROVIDER_HOME, "fetch", "--depth", "1",
+                "origin", PROVIDER_REF,
+            ])
             if update.returncode:
-                logger.warning("Could not update BgUtils provider source: %s",
-                               (update.stderr or update.stdout).strip()[-400:])
+                logger.error("Could not fetch BgUtils provider %s: %s",
+                             PROVIDER_REF,
+                             (update.stderr or update.stdout).strip()[-400:])
+                return False
+            checkout = _run([
+                "git", "-C", PROVIDER_HOME, "checkout", "--detach", "FETCH_HEAD"
+            ])
+            if checkout.returncode:
+                logger.error("Could not select BgUtils provider %s: %s",
+                             PROVIDER_REF,
+                             (checkout.stderr or checkout.stdout).strip()[-400:])
+                return False
         elif not os.path.exists(PROVIDER_HOME):
             clone = _run([
-                "git", "clone", "--depth", "1", PROVIDER_REPO, PROVIDER_HOME
+                "git", "clone", "--depth", "1", "--branch", PROVIDER_REF,
+                PROVIDER_REPO, PROVIDER_HOME
             ])
             if clone.returncode:
-                logger.error("Could not download BgUtils provider source: %s",
+                logger.error("Could not download BgUtils provider %s: %s",
+                             PROVIDER_REF,
                              (clone.stderr or clone.stdout).strip()[-500:])
                 return False
         else:
