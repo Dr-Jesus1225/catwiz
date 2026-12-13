@@ -69,8 +69,25 @@ def _process_download(mode):
     url, info, playlist_items = get_validated_url(mode)
     is_channel = mode == '3' and is_channel_url(url)
     if is_channel:
-        process_channel_cover(url, info, get_category_dir('thumbnail'))
-        return
+        print(f"\\n{CYAN}--------------------------------------{RESET}")
+        print("  1. Download channel banner image")
+        print("  2. Download channel profile picture")
+        print("  0. Cancel")
+        print(f"{CYAN}--------------------------------------{RESET}")
+        while True:
+            choice = input(
+                f"{YELLOW}Select option [1/2/0]:{RESET} "
+            ).strip()
+            if choice == '0':
+                print_green("Operation cancelled.")
+                return
+            if choice in ('1', '2'):
+                image_type = 'banner' if choice == '1' else 'profile'
+                process_channel_cover(
+                    url, info, get_category_dir('thumbnail'), image_type
+                )
+                return
+            print_green("Invalid option selected.")
     is_playlist = playlist_items is not None
     playlist_thumbnail_choice = None
 
