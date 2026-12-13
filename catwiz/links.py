@@ -11,14 +11,14 @@ from .session_log import run_yt_dlp, write_diagnostic
 def is_channel_url(url):
     """Return whether a URL identifies a YouTube channel rather than a video."""
     return re.match(
-        r'^https?://(?:www\\.|m\\.)?youtube\\.com/(?:@[^/?#]+|channel/[^/?#]+|c/[^/?#]+|user/[^/?#]+)(?:[/?#].*)?$',
+        r'^https?://(?:www\.|m\.)?youtube\.com/(?:@[^/?#]+|channel/[^/?#]+|c/[^/?#]+|user/[^/?#]+)(?:[/?#].*)?$',
         url,
         re.IGNORECASE,
     ) is not None
 
 
 def is_valid_yt_url(url):
-    pattern = r'^(https?://)?((www|m|music)\\.)?(youtube\\.com/(watch\\?|playlist\\?|shorts/|live/|embed/)|youtu\\.be/)[^\\s]+$'
+    pattern = r'^(https?://)?((www|m|music)\.)?(youtube\.com/(watch\?|playlist\?|shorts/|live/|embed/)|youtu\.be/)[^\s]+$'
     return re.match(pattern, url) is not None or (
         url.startswith(('http://', 'https://')) and is_channel_url(url)
     )
