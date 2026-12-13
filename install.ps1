@@ -5,7 +5,7 @@ function Install-CatWiz {
     function Test-Cmd($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
     function Test-Py {
         if (-not (Test-Cmd 'py')) { return $false }
-        py -3 --version *> $null
+        py -3 -c "import sys; raise SystemExit(sys.version_info < (3, 11))" *> $null
         return ($LASTEXITCODE -eq 0)
     }
     function Test-YtDlp {
@@ -76,8 +76,8 @@ function Install-CatWiz {
         if ($LASTEXITCODE -ne 0) { Write-Host 'Could not download the project.' -ForegroundColor Red; return }
     }
 
-    py -3 -m pip install -U yt-dlp
-    if ($LASTEXITCODE -ne 0) { Write-Host 'Could not install yt-dlp.' -ForegroundColor Red; return }
+    py -3 -m pip install -r (Join-Path $dir 'requirements-youtube.txt')
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Could not install the pinned YouTube dependencies.' -ForegroundColor Red; return }
 
     # Create the command launcher using the same configuration-aware code as Settings.
     $shortcutNote = ''

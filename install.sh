@@ -34,10 +34,9 @@ has_git() {
 }
 has_python() {
   case "$OS" in
-    termux) command -v python &>/dev/null;;
-    linux) command -v python3 &>/dev/null && python3 -c "import venv, ensurepip" &>/dev/null;;
-    mac) [ -x /opt/homebrew/bin/python3 ] || [ -x /usr/local/bin/python3 ] ||
-         { xcode-select -p &>/dev/null && python3 -c "import venv, ensurepip" &>/dev/null; };;
+    termux) command -v python &>/dev/null && python -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null;;
+    linux) command -v python3 &>/dev/null && python3 -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null;;
+    mac) { command -v python3 &>/dev/null && python3 -c "import sys, venv, ensurepip; raise SystemExit(sys.version_info < (3, 11))" &>/dev/null; };;
   esac
 }
 has_ffmpeg() { command -v ffmpeg &>/dev/null; }
@@ -143,7 +142,7 @@ else
 fi
 
 if [ "$OS" = termux ]; then
-  python -m pip install -U 'yt-dlp[default]' certifi bgutil-ytdlp-pot-provider || fail "Could not install yt-dlp and certificate bundle"
+  python -m pip install -r "$DIR/requirements-youtube.txt" || fail "Could not install pinned YouTube dependencies"
   PYTHON_BIN=python
   pkg install -y deno || fail "Could not install Deno JavaScript runtime"
   SHORTCUT_DIR="$PREFIX/bin"
@@ -154,7 +153,7 @@ if [ "$OS" = termux ]; then
   fi
 else
   [ -x "$DIR/.venv/bin/python" ] || python3 -m venv "$DIR/.venv" || fail "Could not create the Python environment"
-  "$DIR/.venv/bin/pip" install -U "yt-dlp[default]" certifi bgutil-ytdlp-pot-provider || fail "Could not install yt-dlp and certificate bundle"
+  "$DIR/.venv/bin/python" -m pip install -r "$DIR/requirements-youtube.txt" || fail "Could not install pinned YouTube dependencies"
   PYTHON_BIN="$DIR/.venv/bin/python"
   if [ "$OS" = mac ]; then
     brew install deno || fail "Could not install Deno JavaScript runtime"

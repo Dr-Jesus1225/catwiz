@@ -9,6 +9,7 @@ import sys
 from .logging_service import component_logger, log_activity
 
 PROVIDER_REPO = "https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git"
+PROVIDER_REF = "2.0.2"
 PROVIDER_HOME = os.path.join(os.path.expanduser("~"), "bgutil-ytdlp-pot-provider")
 
 
@@ -32,18 +33,33 @@ def ensure_youtube_support():
             and os.path.isdir(os.path.join(PROVIDER_HOME, ".git"))
         )
         if ready:
+            expected_versions = {
+                "yt-dlp": "2026.12.12",
+                "yt-dlp-ejs": "0.9.0",
+                "bgutil-ytdlp-pot-provider": "2.0.2",
+            }
             try:
-                importlib.metadata.version("yt-dlp-ejs")
-                importlib.metadata.version("bgutil-ytdlp-pot-provider")
-                return True
+                if all(
+                    importlib.metadata.version(package) == version
+                    for package, version in expected_versions.items()
+                ):
+                    return True
             except importlib.metadata.PackageNotFoundError:
                 pass
 
         # Keep yt-dlp, its matching EJS package, and the PO-token plugin in
         # the exact interpreter used by CatWiz.
+        requirements_file = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "requirements-youtube.txt",
+        )
+        if not os.path.isfile(requirements_file):
+            logger.error("YouTube dependency lock file is missing: %s", requirements_file)
+            return False
+
         result = _run([
             python, "-m", "pip", "install", "--upgrade",
-            "yt-dlp[default]", "certifi", "bgutil-ytdlp-pot-provider"
+            "-r", requirements_file,
         ])
         if result.returncode:
             logger.error("YouTube support package setup failed: %s",
@@ -65,16 +81,31 @@ def ensure_youtube_support():
         # BgUtils' script provider is the simplest no-daemon setup. Its
         # documented default location is ~/bgutil-ytdlp-pot-provider/server.
         if os.path.isdir(os.path.join(PROVIDER_HOME, ".git")):
-            update = _run(["git", "-C", PROVIDER_HOME, "pull", "--ff-only"])
+            update = _run([
+                "git", "-C", PROVIDER_HOME, "fetch", "--depth", "1",
+                "origin", PROVIDER_REF,
+            ])
             if update.returncode:
-                logger.warning("Could not update BgUtils provider source: %s",
-                               (update.stderr or update.stdout).strip()[-400:])
+                logger.error("Could not fetch BgUtils provider %s: %s",
+                             PROVIDER_REF,
+                             (update.stderr or update.stdout).strip()[-400:])
+                return False
+            checkout = _run([
+                "git", "-C", PROVIDER_HOME, "checkout", "--detach", "FETCH_HEAD"
+            ])
+            if checkout.returncode:
+                logger.error("Could not select BgUtils provider %s: %s",
+                             PROVIDER_REF,
+                             (checkout.stderr or checkout.stdout).strip()[-400:])
+                return False
         elif not os.path.exists(PROVIDER_HOME):
             clone = _run([
-                "git", "clone", "--depth", "1", PROVIDER_REPO, PROVIDER_HOME
+                "git", "clone", "--depth", "1", "--branch", PROVIDER_REF,
+                PROVIDER_REPO, PROVIDER_HOME
             ])
             if clone.returncode:
-                logger.error("Could not download BgUtils provider source: %s",
+                logger.error("Could not download BgUtils provider %s: %s",
+                             PROVIDER_REF,
                              (clone.stderr or clone.stdout).strip()[-500:])
                 return False
         else:
