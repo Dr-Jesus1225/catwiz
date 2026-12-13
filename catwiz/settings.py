@@ -18,6 +18,7 @@ from .system import (
 )
 from .shortcuts import change_shortcut
 from .cookies import browser_cookies_menu
+from .logging_export import export_diagnostics
 def reinstall_menu():
     print(f"\n{CYAN}--------------------------------------{RESET}")
     print(" Reinstall CatWiz")
@@ -246,15 +247,16 @@ def settings_menu():
         print("  6. Check for updates on startup")
         print("  7. YouTube browser cookies")
         print("  8. Reinstall")
+        print("  9. Dump logs")
         print("  0. Back")
         print(f"{CYAN}--------------------------------------{RESET}")
         attempts = 0
         choice = None
         while attempts < max_attempts:
             choice = input(
-                f"{YELLOW}Select option [1/2/3/4/5/6/7/8/0]:{RESET} "
+                f"{YELLOW}Select option [1/2/3/4/5/6/7/8/9/0]:{RESET} "
             ).strip()
-            if choice in ("0", "1", "2", "3", "4", "5", "6", "7", "8"):
+            if choice in ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"):
                 break
             attempts += 1
             if attempts < max_attempts:
@@ -281,5 +283,13 @@ def settings_menu():
                 browser_cookies_menu()
             elif choice == "8":
                 reinstall_menu()
+            elif choice == "9":
+                try:
+                    destination = export_diagnostics("full")
+                    print_green("Diagnostic logs exported successfully.")
+                    print(f"Saved to: {destination}")
+                    print("The ZIP stays on this device; CatWiz does not upload it.")
+                except (OSError, ValueError) as e:
+                    print(f"{YELLOW}Could not export diagnostic logs: {e}{RESET}")
         except BackToMenu:
             print_green("Returned to Settings.")
