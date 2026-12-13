@@ -41,9 +41,17 @@ def ensure_youtube_support():
 
         # Keep yt-dlp, its matching EJS package, and the PO-token plugin in
         # the exact interpreter used by CatWiz.
+        requirements_file = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "requirements-youtube.txt",
+        )
+        if not os.path.isfile(requirements_file):
+            logger.error("YouTube dependency lock file is missing: %s", requirements_file)
+            return False
+
         result = _run([
             python, "-m", "pip", "install", "--upgrade",
-            "yt-dlp[default]", "certifi", "bgutil-ytdlp-pot-provider"
+            "-r", requirements_file,
         ])
         if result.returncode:
             logger.error("YouTube support package setup failed: %s",
