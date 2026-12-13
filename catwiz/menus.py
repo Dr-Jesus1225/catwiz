@@ -277,6 +277,6 @@ def print_main_menu():
     print(" -1. Settings")
     print("  1. Audio (.mp3)")
     print("  2. Video (.mp4)")
-    print("  3. Extract Thumbnail (.png)")
+    print("  3. Extract Thumbnail / Channel Cover (.png)")
     print("  0. Exit")
     print(f"{CYAN}--------------------------------------{RESET}")
