@@ -1,6 +1,5 @@
 """Settings > Update."""
 
-import json
 import os
 import shutil
 import subprocess
@@ -151,49 +150,46 @@ def update_system_packages():
     return results
 
 def check_for_updates_on_startup():
-    """Check CatWiz and yt-dlp, offering to install updates when available."""
-    print("Checking for updates...")
+    """Check only CatWiz itself and offer the same update as Settings > Update > 3."""
+    print("Checking for CatWiz updates...")
 
-    available = []
     repo_dir = PROGRAM_DIR
-    if os.path.isdir(os.path.join(repo_dir, '.git')) and shutil.which('git'):
-        fetched, _ = run_capture(['git', '-C', repo_dir, 'fetch', '--quiet'])
-        if fetched:
-            ahead_ok, ahead_out = run_capture([
-                'git', '-C', repo_dir, 'rev-list', '--count', 'HEAD..@{u}'
-            ])
-            if ahead_ok and ahead_out.strip().isdigit() and int(ahead_out.strip()) > 0:
-                available.append("CatWiz")
+    if not os.path.isdir(os.path.join(repo_dir, '.git')) or not shutil.which('git'):
+        print(f"{YELLOW}Automatic update check unavailable (Git installation not found).{RESET}")
+        return
 
-    pip_ok, pip_out = run_capture([
-        sys.executable, '-m', 'pip', 'list', '--outdated', '--format=json'
+    fetched, _ = run_capture(['git', '-C', repo_dir, 'fetch', '--quiet'])
+    if not fetched:
+        print(f"{YELLOW}Could not check for CatWiz updates. Check your internet connection.{RESET}")
+        return
+
+    ahead_ok, ahead_out = run_capture([
+        'git', '-C', repo_dir, 'rev-list', '--count', 'HEAD..@{u}'
     ])
-    if pip_ok:
-        try:
-            outdated = json.loads(pip_out)
-            if any(str(item.get('name', '')).lower() == 'yt-dlp' for item in outdated):
-                available.append("yt-dlp")
-        except (ValueError, TypeError, AttributeError):
-            pass
-
-    if not available:
-        print_green("CatWiz and yt-dlp are up to date.")
+    if not ahead_ok or not ahead_out.strip().isdigit():
+        print(f"{YELLOW}Could not determine whether a CatWiz update is available.{RESET}")
         return
 
-    print(f"Updates available: {', '.join(available)}.")
-    if not ask_yes_no("Install updates now?"):
-        print(f"{YELLOW}Updates skipped. You can install them later from Settings > Update.{RESET}")
+    if int(ahead_out.strip()) == 0:
+        print_green("CatWiz is up to date.")
         return
 
-    statuses = update_necessary()
+    print("A CatWiz update is available.")
+    if not ask_yes_no("Update CatWiz now?"):
+        print(f"{YELLOW}Update skipped. You can install it later from Settings > Update > 3.{RESET}")
+        return
+
+    statuses = update_catwiz_only()
     if 'changed' in statuses:
-        print_green("Updates installed. Restarting CatWiz automatically...")
+        print_green("CatWiz updated. Restarting automatically...")
         sys.exit(75)
     if 'failed' in statuses:
-        log_activity("One or more updates failed; review the Logs page for details.", component="updater", level=40)
-        print(f"{YELLOW}Some updates could not be installed. Review CatWiz > Logs for details.{RESET}")
+        log_activity("CatWiz update failed; review the Logs page for details.", component="updater", level=40)
+        print(f"{YELLOW}CatWiz could not be updated. Review CatWiz > Logs for details.{RESET}")
+    elif 'skipped' in statuses:
+        print(f"{YELLOW}Automatic update requires a Git-based installation.{RESET}")
     else:
-        print_green("Everything is up to date.")
+        print_green("CatWiz is up to date.")
 
 
 def update_catwiz_only():
