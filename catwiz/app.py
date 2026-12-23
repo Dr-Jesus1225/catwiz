@@ -11,7 +11,7 @@ from .settings import settings_menu
 from .updater import check_for_updates_on_startup
 from .sidecar import run_sidecar_step
 from .system import check_ffmpeg, get_category_dir, get_auto_update_check
-from .ui import BANNER, CYAN, RESET, YELLOW, ask_yn, print_green
+from .ui import BANNER, CYAN, RESET, YELLOW, ask_yn, clear_screen, print_green
 from .utils import clean_filename
 
 
@@ -19,10 +19,11 @@ def main():
     check_ffmpeg()
     if get_auto_update_check():
         check_for_updates_on_startup()
-    print(BANNER)
     max_attempts = 3
 
     while True:
+        clear_screen()
+        print(BANNER)
         print_main_menu()
         attempts = 0
         mode = None
