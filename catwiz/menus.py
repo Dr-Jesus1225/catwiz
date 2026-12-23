@@ -5,10 +5,12 @@ import re
 
 from .navigation import BackToMenu
 from .quality import make_video_format
-from .ui import CYAN, RESET, YELLOW, print_green
+from .ui import BANNER, CYAN, RESET, YELLOW, clear_screen, print_green
 
 
 def select_video_quality(info, is_playlist, with_audio=True):
+    clear_screen()
+    print(BANNER)
     # Standard choices are always shown. Higher-than-1080p choices are
     # added only when the inspected metadata exposes them.
     standard_heights = [144, 240, 360, 480, 720, 1080]
@@ -91,6 +93,8 @@ def select_video_quality(info, is_playlist, with_audio=True):
             raise BackToMenu
 
 def select_audio_quality(info, is_playlist):
+    clear_screen()
+    print(BANNER)
     options = [
         ("128 kbps", "128"),
         ("192 kbps", "192"),
@@ -131,6 +135,8 @@ def select_audio_quality(info, is_playlist):
 
 
 def select_photo_quality(info, is_playlist, playlist_cover=False):
+    clear_screen()
+    print(BANNER)
     thumbnails = (info or {}).get('thumbnails') or []
 
     if playlist_cover:
