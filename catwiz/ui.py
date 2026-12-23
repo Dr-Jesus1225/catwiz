@@ -37,21 +37,21 @@ BANNER = f"""{CYAN}
 def enter_fullscreen():
     """Use the terminal's alternate screen when running interactively."""
     if sys.stdout.isatty():
-        sys.stdout.write('\\033[?1049h\\033[2J\\033[H')
+        sys.stdout.write('\033[?1049h\033[2J\033[H')
         sys.stdout.flush()
 
 
 def exit_fullscreen():
     """Restore the user's normal terminal screen and scrollback."""
     if sys.stdout.isatty():
-        sys.stdout.write('\\033[?1049l')
+        sys.stdout.write('\033[?1049l')
         sys.stdout.flush()
 
 
 def clear_screen():
     """Clear the current CatWiz screen without spawning an external command."""
     if sys.stdout.isatty():
-        sys.stdout.write('\\033[2J\\033[H')
+        sys.stdout.write('\033[2J\033[H')
         sys.stdout.flush()
 
 
