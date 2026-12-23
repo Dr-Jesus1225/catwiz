@@ -6,6 +6,7 @@ from catwiz.app import main
 from catwiz.menu_labels import install_menu_labels
 from catwiz.session_log import start_session_logging, stop_session_logging
 from catwiz.logging_service import close_logging, component_logger, get_logger
+from catwiz.ui import enter_fullscreen, exit_fullscreen
 
 RESTART_EXIT_CODE = 75
 
@@ -20,6 +21,7 @@ def run():
     install_menu_labels()
     log_handle = start_session_logging()
     restart = False
+    enter_fullscreen()
     try:
         try:
             main()
@@ -34,6 +36,7 @@ def run():
             component_logger("cli").exception("Unhandled CLI application error")
             raise
     finally:
+        exit_fullscreen()
         stop_session_logging(log_handle)
         close_logging()
 
