@@ -3,7 +3,7 @@
 import re
 
 from .navigation import BackToMenu
-from .ui import CYAN, RED, RESET, YELLOW, ask_proceed, ask_yn, print_green
+from .ui import BANNER, CYAN, RED, RESET, YELLOW, ask_proceed, ask_yn, clear_screen, print_green
 from .cookies import apply_browser_cookies
 from .utils import format_duration
 from .session_log import run_yt_dlp, write_diagnostic
@@ -57,6 +57,8 @@ def choose_playlist_items(items, playlist_info):
 
     entries = (playlist_info or {}).get('entries') or []
 
+    clear_screen()
+    print(BANNER)
     print(f"\n{CYAN}--------------------------------------{RESET}")
     print(" Playlist Download Options:")
     print("  1. Download the whole playlist")
