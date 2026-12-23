@@ -7,7 +7,7 @@ import shutil
 import sys
 
 from .navigation import BackToMenu
-from .ui import CYAN, RESET, YELLOW, ask_yes_no, print_green
+from .ui import BANNER, CYAN, RESET, YELLOW, ask_yes_no, clear_screen, print_green
 from .uninstaller import uninstall_menu
 from .updater import update_menu
 from .system import (
@@ -234,7 +234,9 @@ def toggle_startup_update_check():
 def settings_menu():
     max_attempts = 3
     while True:
-        print(f"\n{CYAN}======================================{RESET}")
+        clear_screen()
+        print(BANNER)
+        print(f"{CYAN}======================================{RESET}")
         print(" Settings")
         print("  1. Update")
         print("  2. Uninstall CatWiz")
